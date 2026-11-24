@@ -1,11 +1,50 @@
-type ApiMessage = {
+export type ApiResponseStatus = "success" | "error" | "loading";
+
+export interface FormatApiResponseInput {
+  status: ApiResponseStatus;
+  message: string;
+  data?: unknown;
+  errorCode?: string;
+}
+
+export interface ApiResponse {
+  status: ApiResponseStatus;
+  message: string;
+  data: unknown;
+  errorCode: string | null;
+  isSuccess: boolean;
+}
+
+export interface ApiMessage {
   status: string;
   message: string;
-};
+}
 
 export function formatApiMessage(
-  status: string,
+  status: ApiResponseStatus,
   message: string
 ): ApiMessage {
   return { status, message };
+}
+
+export function formatApiResponse({
+  status,
+  message,
+  data = null,
+  errorCode,
+}: FormatApiResponseInput): ApiResponse {
+  return {
+    status,
+    message,
+    data,
+    errorCode: errorCode ?? null,
+    isSuccess: status === "success",
+  };
+}
+
+export function getApiSummary(response: ApiResponse): string {
+  const statusLabel =
+    response.status.charAt(0).toUpperCase() + response.status.slice(1);
+
+  return `${statusLabel}: ${response.message}`;
 }

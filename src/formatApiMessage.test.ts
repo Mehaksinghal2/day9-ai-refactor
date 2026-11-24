@@ -1,22 +1,190 @@
 import { describe, expect, it } from "vitest";
-import { formatApiMessage } from "./formatApiMessage";
+import {
+  formatApiMessage,
+  formatApiResponse,
+  getApiSummary,
+  type ApiResponse,
+} from "./formatApiMessage";
 
 describe("formatApiMessage", () => {
-  it("should format a successful API message", () => {
-    const result = formatApiMessage("OK", "API is running");
-
-    expect(result).toEqual({
-      status: "OK",
+  it("formats a successful API message", () => {
+    expect(formatApiMessage("success", "API is running")).toEqual({
+      status: "success",
       message: "API is running",
     });
   });
 
-  it("should format an error API message", () => {
-    const result = formatApiMessage("ERROR", "Something went wrong");
-
-    expect(result).toEqual({
-      status: "ERROR",
+  it("formats an error API message", () => {
+    expect(formatApiMessage("error", "Something went wrong")).toEqual({
+      status: "error",
       message: "Something went wrong",
     });
+  });
+});
+
+describe("formatApiResponse", () => {
+  it("formats a successful response", () => {
+    expect(
+      formatApiResponse({
+        status: "success",
+        message: "Request complete",
+      })
+    ).toEqual({
+      status: "success",
+      message: "Request complete",
+      data: null,
+      errorCode: null,
+      isSuccess: true,
+    });
+  });
+
+  it("formats an error response", () => {
+    const result = formatApiResponse({
+      status: "error",
+      message: "Request failed",
+    });
+
+    expect(result.status).toBe("error");
+    expect(result.isSuccess).toBe(false);
+  });
+
+  it("formats a loading response", () => {
+    const result = formatApiResponse({
+      status: "loading",
+      message: "Please wait",
+    });
+
+    expect(result.status).toBe("loading");
+    expect(result.isSuccess).toBe(false);
+  });
+
+  it("defaults data and errorCode when they are not provided", () => {
+    const result = formatApiResponse({
+      status: "loading",
+      message: "Loading",
+    });
+
+    expect(result.data).toBeNull();
+    expect(result.errorCode).toBeNull();
+  });
+
+  it("keeps string data", () => {
+    const result = formatApiResponse({
+      status: "success",
+      message: "Loaded",
+      data: "hello",
+    });
+
+    expect(result.data).toBe("hello");
+  });
+
+  it("keeps object data", () => {
+    const data = { id: 7, name: "Ada" };
+
+    expect(
+      formatApiResponse({
+        status: "success",
+        message: "Loaded",
+        data,
+      }).data
+    ).toBe(data);
+  });
+
+  it("keeps array data", () => {
+    const data = ["one", "two"];
+
+    expect(
+      formatApiResponse({
+        status: "success",
+        message: "Loaded",
+        data,
+      }).data
+    ).toBe(data);
+  });
+
+  it("keeps a provided error code", () => {
+    const result = formatApiResponse({
+      status: "error",
+      message: "Not found",
+      errorCode: "NOT_FOUND",
+    });
+
+    expect(result.errorCode).toBe("NOT_FOUND");
+  });
+
+  it("allows an empty message", () => {
+    const result = formatApiResponse({
+      status: "success",
+      message: "",
+    });
+
+    expect(result.message).toBe("");
+  });
+
+  it("preserves an empty error code", () => {
+    const result = formatApiResponse({
+      status: "error",
+      message: "Failed",
+      errorCode: "",
+    });
+
+    expect(result.errorCode).toBe("");
+  });
+
+  it("sets isSuccess to true only for success", () => {
+    const result = formatApiResponse({
+      status: "success",
+      message: "Done",
+    });
+
+    expect(result.isSuccess).toBe(true);
+  });
+
+  it("sets isSuccess to false for an error response", () => {
+    const result = formatApiResponse({
+      status: "error",
+      message: "Failed",
+    });
+
+    expect(result.isSuccess).toBe(false);
+  });
+
+  it("sets isSuccess to false for a loading response", () => {
+    const result = formatApiResponse({
+      status: "loading",
+      message: "Loading",
+    });
+
+    expect(result.isSuccess).toBe(false);
+  });
+
+  it("accepts explicit null data", () => {
+    const result = formatApiResponse({
+      status: "success",
+      message: "No content",
+      data: null,
+    });
+
+    expect(result.data).toBeNull();
+  });
+});
+
+describe("getApiSummary", () => {
+  it("returns a readable summary for a successful response", () => {
+    const response: ApiResponse = formatApiResponse({
+      status: "success",
+      message: "Profile loaded",
+    });
+
+    expect(getApiSummary(response)).toBe("Success: Profile loaded");
+  });
+
+  it("returns a readable summary for an error response", () => {
+    const response: ApiResponse = formatApiResponse({
+      status: "error",
+      message: "Profile not found",
+    });
+
+    expect(getApiSummary(response)).toBe("Error: Profile not found");
   });
 });

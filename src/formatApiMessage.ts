@@ -42,9 +42,10 @@ export function formatApiResponse({
   };
 }
 
-export function getApiSummary(response: ApiResponse): string {
-  const statusLabel =
-    response.status.charAt(0).toUpperCase() + response.status.slice(1);
+function formatStatusLabel(status: ApiResponseStatus): string {
+  return status.charAt(0).toUpperCase() + status.slice(1);
+}
 
-  return `${statusLabel}: ${response.message}`;
+export function getApiSummary(response: ApiResponse): string {
+  return `${formatStatusLabel(response.status)}: ${response.message}`;
 }

@@ -1,3 +1,4 @@
+
 import { describe, expect, it } from "vitest";
 import {
   formatApiMessage,
@@ -167,6 +168,37 @@ describe("formatApiResponse", () => {
 
     expect(result.data).toBeNull();
   });
+
+  // New test suggested by Qodo
+  it("preserves falsy data values", () => {
+    const falseResult = formatApiResponse({
+      status: "success",
+      message: "Loaded",
+      data: false,
+    });
+
+    const zeroResult = formatApiResponse({
+      status: "success",
+      message: "Loaded",
+      data: 0,
+    });
+
+    expect(falseResult.data).toBe(false);
+    expect(zeroResult.data).toBe(0);
+  });
+
+  // New test suggested by Qodo
+  it("defaults explicitly undefined optional fields to null", () => {
+    const result = formatApiResponse({
+      status: "success",
+      message: "Loaded",
+      data: undefined,
+      errorCode: undefined,
+    });
+
+    expect(result.data).toBeNull();
+    expect(result.errorCode).toBeNull();
+  });
 });
 
 describe("getApiSummary", () => {
@@ -186,5 +218,15 @@ describe("getApiSummary", () => {
     });
 
     expect(getApiSummary(response)).toBe("Error: Profile not found");
+  });
+
+  // New test suggested by Qodo
+  it("returns a readable summary for a loading response", () => {
+    const response: ApiResponse = formatApiResponse({
+      status: "loading",
+      message: "Please wait",
+    });
+
+    expect(getApiSummary(response)).toBe("Loading: Please wait");
   });
 });

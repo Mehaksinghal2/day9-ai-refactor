@@ -1,9 +1,9 @@
-
 import { describe, expect, it } from "vitest";
 import {
   formatApiMessage,
   formatApiResponse,
   getApiSummary,
+  isResponseReady,
   type ApiResponse,
 } from "./formatApiMessage";
 
@@ -228,5 +228,71 @@ describe("getApiSummary", () => {
     });
 
     expect(getApiSummary(response)).toBe("Loading: Please wait");
+  });
+});
+
+describe("isResponseReady", () => {
+  it("returns true for a successful response with a meaningful message", () => {
+    const response = formatApiResponse({
+      status: "success",
+      message: "Data loaded successfully",
+    });
+
+    expect(isResponseReady(response)).toBe(true);
+  });
+
+  it("returns false for a successful response with an empty message", () => {
+    const response = formatApiResponse({
+      status: "success",
+      message: "",
+    });
+
+    expect(isResponseReady(response)).toBe(false);
+  });
+
+  it("returns false for a successful response with only spaces", () => {
+    const response = formatApiResponse({
+      status: "success",
+      message: "   ",
+    });
+
+    expect(isResponseReady(response)).toBe(false);
+  });
+
+  it("returns false for an error response", () => {
+    const response = formatApiResponse({
+      status: "error",
+      message: "Something went wrong",
+      errorCode: "ERR_001",
+    });
+
+    expect(isResponseReady(response)).toBe(false);
+  });
+
+  it("returns false for a loading response", () => {
+    const response = formatApiResponse({
+      status: "loading",
+      message: "Loading...",
+    });
+
+    expect(isResponseReady(response)).toBe(false);
+  });
+
+  it("returns true when visible text has surrounding whitespace", () => {
+    const response = formatApiResponse({
+      status: "success",
+      message: "  Data loaded  ",
+    });
+
+    expect(isResponseReady(response)).toBe(true);
+  });
+
+  it("returns false when the message contains only tabs and newlines", () => {
+    const response = formatApiResponse({
+      status: "success",
+      message: "\t\n  ",
+    });
+
+    expect(isResponseReady(response)).toBe(false);
   });
 });

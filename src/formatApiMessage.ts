@@ -49,3 +49,7 @@ function formatStatusLabel(status: ApiResponseStatus): string {
 export function getApiSummary(response: ApiResponse): string {
   return `${formatStatusLabel(response.status)}: ${response.message}`;
 }
+
+export function isResponseReady(response: ApiResponse): boolean {
+  return response.status === "success" && response.message.trim().length > 0;
+}
